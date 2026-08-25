@@ -33,3 +33,7 @@ consistently-derived figure — taken from a headless run's cost data where we h
 it, and an order-of-magnitude proxy where we don't — and it says *estimated*
 because it is. The footer's value isn't any single number; it's the trend across
 runs.
+
+To total that estimate across every run folder here without opening each log by
+hand, run `jbang harness/tools/token-total.java` from the repo root; it reads
+these logs and prints, and stores nothing.
