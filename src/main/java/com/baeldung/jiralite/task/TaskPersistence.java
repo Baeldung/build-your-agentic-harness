@@ -24,8 +24,8 @@ public class TaskPersistence {
         return mapper.toResponse(task);
     }
 
-    public List<TaskResponse> findAndMapTasks(List<Long> projectIds, TaskFilter filter, TaskSort sort) {
-        return repository.findTasks(projectIds, filter, Sort.by(sort.property())).stream()
+    public List<TaskResponse> findAndMapTasks(List<Long> projectIds, TaskFilter filter, Sort sort) {
+        return repository.findTasks(projectIds, filter, sort).stream()
             .map(mapper::toResponse).toList();
     }
 

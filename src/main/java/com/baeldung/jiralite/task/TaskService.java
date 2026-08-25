@@ -13,6 +13,7 @@ import com.baeldung.jiralite.web.NotFoundException;
 import com.baeldung.jiralite.web.ValidationException;
 import java.util.List;
 import java.util.Set;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,29 +25,28 @@ public class TaskService {
     private final TaskAssociations associations;
     private final AuditLogger audit;
     private final TaskPriority defaultTaskPriority;
-    private final TaskSort defaultTaskSort;
     private final int titleMaxLength;
     private final boolean requireDueDateForCritical;
     private final boolean reopenEnabled;
     private final Set<Role> closeRoles;
+    private final TaskSortField defaultTaskSort;
 
     public TaskService(
         TaskPersistence persistence,
         ProjectService projectService,
         TaskAssociations associations,
         AuditLogger audit,
-        JiraLiteProperties properties
-    ) {
+        JiraLiteProperties properties) {
         this.persistence = persistence;
         this.projectService = projectService;
         this.associations = associations;
         this.audit = audit;
         this.defaultTaskPriority = properties.tasks().defaultPriority();
-        this.defaultTaskSort = properties.tasks().defaultSort();
         this.titleMaxLength = properties.tasks().titleMaxLength();
         this.requireDueDateForCritical = properties.tasks().requireDueDateForCritical();
         this.reopenEnabled = properties.workflow().reopenEnabled();
         this.closeRoles = properties.workflow().closeRoles();
+        this.defaultTaskSort = properties.tasks().defaultSort();
     }
 
     @Transactional
@@ -61,8 +61,7 @@ public class TaskService {
         task.setDueDate(request.dueDate());
         Task saved = persistence.save(task);
         audit.log(
-            new AuditWrite(AuditEventType.TASK_CREATED, AuditEntityType.TASK, saved.getId(), project.getId(), null)
-        );
+            new AuditWrite(AuditEventType.TASK_CREATED, AuditEntityType.TASK, saved.getId(), project.getId(), null));
         return persistence.toResponse(saved);
     }
 
@@ -82,9 +81,7 @@ public class TaskService {
                 AuditEntityType.TASK,
                 task.getId(),
                 task.getProject().getId(),
-                null
-            )
-        );
+                null));
         return persistence.toResponse(task);
     }
 
@@ -100,9 +97,7 @@ public class TaskService {
                 AuditEntityType.TASK,
                 task.getId(),
                 task.getProject().getId(),
-                from + " -> " + to
-            )
-        );
+                from + " -> " + to));
         return persistence.toResponse(task);
     }
 
@@ -112,8 +107,7 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
-    public List<TaskResponse> listTasks(TaskFilter filter, String sort) {
-        TaskSort resolvedSort = resolveSort(sort);
+    public List<TaskResponse> listTasks(TaskFilter filter) {
         if (filter.projectId() != null) {
             projectService.requireVisible(filter.projectId());
         }
@@ -121,7 +115,16 @@ public class TaskService {
         if (filterIds != null && filterIds.isEmpty()) {
             return List.of();
         }
-        return persistence.findAndMapTasks(filterIds, filter, resolvedSort);
+        TaskSortField sortField = resolveSort(filter.sort());
+        return persistence.findAndMapTasks(filterIds, filter, Sort.by(sortField.property()));
+    }
+
+    private TaskSortField resolveSort(String sortParam) {
+        if (sortParam == null) {
+            return defaultTaskSort;
+        }
+        return TaskSortField.fromQueryValue(sortParam)
+            .orElseThrow(() -> new ValidationException("Unknown sort value: " + sortParam));
     }
 
     private void validateTitleLength(String title) {
@@ -134,13 +137,6 @@ public class TaskService {
         if (requireDueDateForCritical && priority == TaskPriority.CRITICAL && !hasDueDate) {
             throw new ValidationException("Task due date is required for CRITICAL priority tasks");
         }
-    }
-
-    private TaskSort resolveSort(String sort) {
-        if (sort == null || sort.isBlank()) {
-            return defaultTaskSort;
-        }
-        return TaskSort.from(sort).orElseThrow(() -> new ValidationException("Unknown sort value: " + sort));
     }
 
     private List<Long> resolveProjectIdFilter(Long projectId) {

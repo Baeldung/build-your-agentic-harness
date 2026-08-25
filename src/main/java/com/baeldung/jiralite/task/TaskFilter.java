@@ -6,5 +6,6 @@ public record TaskFilter(
                          Long assignee,
                          Long sprint,
                          Boolean backlog,
-                         Long projectId) {
+                         Long projectId,
+                         String sort) {
 }

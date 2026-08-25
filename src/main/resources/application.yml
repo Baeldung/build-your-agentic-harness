@@ -20,9 +20,9 @@ jiralite:
     expiration-minutes: 60
   tasks:
     default-priority: MEDIUM
-    default-sort: id
     title-max-length: 255
     require-due-date-for-critical: false
+    default-sort: id
   workflow:
     reopen-enabled: true
     close-roles: MANAGER,ADMIN
