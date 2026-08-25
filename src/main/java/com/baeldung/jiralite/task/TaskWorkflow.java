@@ -3,18 +3,18 @@ package com.baeldung.jiralite.task;
 import com.baeldung.jiralite.user.Role;
 import com.baeldung.jiralite.web.ConflictException;
 import com.baeldung.jiralite.web.ForbiddenException;
+import java.util.Set;
 
 final class TaskWorkflow {
 
-    private TaskWorkflow() {
-    }
+    private TaskWorkflow() {}
 
-    static void validate(TaskStatus from, TaskStatus to, Role actorRole, boolean reopenEnabled) {
+    static void validate(TaskStatus from, TaskStatus to, Role actorRole, boolean reopenEnabled, Set<Role> closeRoles) {
         if (from == to) {
             throw new ConflictException("Task is already in " + to);
         }
         if (to == TaskStatus.CLOSED) {
-            validateClose(from, actorRole);
+            validateClose(from, actorRole, closeRoles);
             return;
         }
         if (from == TaskStatus.CLOSED) {
@@ -26,8 +26,10 @@ final class TaskWorkflow {
         }
     }
 
-    private static void validateClose(TaskStatus from, Role actorRole) {
-        requireManagerOrAdmin(actorRole, "transitioning to CLOSED");
+    private static void validateClose(TaskStatus from, Role actorRole, Set<Role> closeRoles) {
+        if (!closeRoles.contains(actorRole)) {
+            throw new ForbiddenException("Only " + closeRoles + " can perform transitioning to CLOSED");
+        }
         if (from != TaskStatus.DONE) {
             throw new ConflictException("Only DONE tasks can be CLOSED");
         }

@@ -8,6 +8,7 @@
 | BAH-T4 | done   |
 | BAH-T5 | done   |
 | BAH-T6 | done   |
+| BAH-T7 | done   |
 
 The tickets live in this file now, one section each, in the order above.
 
@@ -116,3 +117,29 @@ One-time verification (run once, then discarded):
 #### Acceptance criteria (the Evaluator judges)
 - The true default preserves current reopen behavior exactly.
 - The rejection reuses the existing conflict path rather than a new error shape.
+
+### BAH-T7. Configurable closer roles
+
+#### Intent
+Add jiralite.workflow.close-roles (default MANAGER,ADMIN): the set of roles
+allowed to transition a task to CLOSED. Replace the hardcoded MANAGER/ADMIN check
+on the close path with a check against the configured set. Boundaries: the CLOSE
+transition's role gate only; the reopen role check, every other transition, and
+the response shape are unchanged.
+
+#### Mechanical checks (the Evaluator re-runs)
+
+Durable automated tests (join the build):
+- At the default, a MANAGER and an ADMIN can still close a DONE task.
+- A role outside the configured set is rejected with a 403 on close.
+- With close-roles set to a single role, only that role may close.
+- The existing suite still passes: mvn test green, mvn checkstyle:check clean.
+
+One-time verification (run once, then discarded):
+- No hardcoded Role.MANAGER / Role.ADMIN in the close path; the allowed set
+  binds from the typed configuration surface under jiralite.workflow.
+
+#### Acceptance criteria (the Evaluator judges)
+- The MANAGER,ADMIN default preserves current close behavior exactly.
+- The reopen role check is left untouched.
+- The rejection reuses the existing forbidden path rather than a new error shape.

@@ -24,3 +24,4 @@ jiralite:
     title-max-length: 255
   workflow:
     reopen-enabled: true
+    close-roles: MANAGER,ADMIN

@@ -7,10 +7,12 @@ import com.baeldung.jiralite.audit.AuditWrite;
 import com.baeldung.jiralite.config.JiraLiteProperties;
 import com.baeldung.jiralite.project.Project;
 import com.baeldung.jiralite.project.ProjectService;
+import com.baeldung.jiralite.user.Role;
 import com.baeldung.jiralite.user.User;
 import com.baeldung.jiralite.web.NotFoundException;
 import com.baeldung.jiralite.web.ValidationException;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,13 +27,15 @@ public class TaskService {
     private final TaskSort defaultTaskSort;
     private final int titleMaxLength;
     private final boolean reopenEnabled;
+    private final Set<Role> closeRoles;
 
     public TaskService(
         TaskPersistence persistence,
         ProjectService projectService,
         TaskAssociations associations,
         AuditLogger audit,
-        JiraLiteProperties properties) {
+        JiraLiteProperties properties
+    ) {
         this.persistence = persistence;
         this.projectService = projectService;
         this.associations = associations;
@@ -40,6 +44,7 @@ public class TaskService {
         this.defaultTaskSort = properties.tasks().defaultSort();
         this.titleMaxLength = properties.tasks().titleMaxLength();
         this.reopenEnabled = properties.workflow().reopenEnabled();
+        this.closeRoles = properties.workflow().closeRoles();
     }
 
     @Transactional
@@ -53,7 +58,8 @@ public class TaskService {
         task.setDueDate(request.dueDate());
         Task saved = persistence.save(task);
         audit.log(
-            new AuditWrite(AuditEventType.TASK_CREATED, AuditEntityType.TASK, saved.getId(), project.getId(), null));
+            new AuditWrite(AuditEventType.TASK_CREATED, AuditEntityType.TASK, saved.getId(), project.getId(), null)
+        );
         return persistence.toResponse(saved);
     }
 
@@ -72,7 +78,9 @@ public class TaskService {
                 AuditEntityType.TASK,
                 task.getId(),
                 task.getProject().getId(),
-                null));
+                null
+            )
+        );
         return persistence.toResponse(task);
     }
 
@@ -80,7 +88,7 @@ public class TaskService {
     public TaskResponse transition(Long taskId, TaskStatus to) {
         Task task = loadVisibleTask(taskId);
         TaskStatus from = task.getStatus();
-        TaskWorkflow.validate(from, to, audit.currentRole(), reopenEnabled);
+        TaskWorkflow.validate(from, to, audit.currentRole(), reopenEnabled, closeRoles);
         task.setStatus(to);
         audit.log(
             new AuditWrite(
@@ -88,7 +96,9 @@ public class TaskService {
                 AuditEntityType.TASK,
                 task.getId(),
                 task.getProject().getId(),
-                from + " -> " + to));
+                from + " -> " + to
+            )
+        );
         return persistence.toResponse(task);
     }
 
