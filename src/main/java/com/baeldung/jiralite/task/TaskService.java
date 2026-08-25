@@ -9,6 +9,7 @@ import com.baeldung.jiralite.project.Project;
 import com.baeldung.jiralite.project.ProjectService;
 import com.baeldung.jiralite.user.User;
 import com.baeldung.jiralite.web.NotFoundException;
+import com.baeldung.jiralite.web.ValidationException;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ public class TaskService {
     private final TaskAssociations associations;
     private final AuditLogger audit;
     private final TaskPriority defaultTaskPriority;
+    private final TaskSort defaultTaskSort;
 
     public TaskService(TaskPersistence persistence, ProjectService projectService,
         TaskAssociations associations, AuditLogger audit, JiraLiteProperties properties) {
@@ -29,6 +31,7 @@ public class TaskService {
         this.associations = associations;
         this.audit = audit;
         this.defaultTaskPriority = properties.tasks().defaultPriority();
+        this.defaultTaskSort = properties.tasks().defaultSort();
     }
 
     @Transactional
@@ -74,7 +77,8 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
-    public List<TaskResponse> listTasks(TaskFilter filter) {
+    public List<TaskResponse> listTasks(TaskFilter filter, String sort) {
+        TaskSort resolvedSort = resolveSort(sort);
         if (filter.projectId() != null) {
             projectService.requireVisible(filter.projectId());
         }
@@ -82,7 +86,14 @@ public class TaskService {
         if (filterIds != null && filterIds.isEmpty()) {
             return List.of();
         }
-        return persistence.findAndMapTasks(filterIds, filter);
+        return persistence.findAndMapTasks(filterIds, filter, resolvedSort);
+    }
+
+    private TaskSort resolveSort(String sort) {
+        if (sort == null || sort.isBlank()) {
+            return defaultTaskSort;
+        }
+        return TaskSort.from(sort).orElseThrow(() -> new ValidationException("Unknown sort value: " + sort));
     }
 
     private List<Long> resolveProjectIdFilter(Long projectId) {

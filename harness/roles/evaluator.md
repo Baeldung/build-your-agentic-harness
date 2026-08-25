@@ -13,3 +13,6 @@ specific, actionable reasons a fresh pass can act on.
 You never edit. You judge the work; you do not fix it. A revise goes back to a
 fresh Implementor pass, and after three cycles without a pass, the run is the
 human's problem.
+
+Run this seat on the most-capable model tier at a high thinking level: judging
+whether a change is done is judgment work, and it gets the judgment model.

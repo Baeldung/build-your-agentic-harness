@@ -20,3 +20,4 @@ jiralite:
     expiration-minutes: 60
   tasks:
     default-priority: MEDIUM
+    default-sort: id

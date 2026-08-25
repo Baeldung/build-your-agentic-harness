@@ -15,3 +15,6 @@ headings, nothing more.
 - what was verified: which completion checks you ran, and their result.
 - what's uncertain: anything you were unsure about, hit at the scope boundary,
   or deliberately left alone.
+
+Run this seat on a solid mid model tier at a medium thinking level: the work here
+is decided, so it runs on a capable daily-driver rather than the top tier.

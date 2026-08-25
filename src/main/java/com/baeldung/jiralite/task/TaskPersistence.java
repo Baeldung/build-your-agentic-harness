@@ -2,6 +2,7 @@ package com.baeldung.jiralite.task;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -23,8 +24,8 @@ public class TaskPersistence {
         return mapper.toResponse(task);
     }
 
-    public List<TaskResponse> findAndMapTasks(List<Long> projectIds, TaskFilter filter) {
-        return repository.findTasks(projectIds, filter).stream()
+    public List<TaskResponse> findAndMapTasks(List<Long> projectIds, TaskFilter filter, TaskSort sort) {
+        return repository.findTasks(projectIds, filter, Sort.by(sort.property())).stream()
             .map(mapper::toResponse).toList();
     }
 

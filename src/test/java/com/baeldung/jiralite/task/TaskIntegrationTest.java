@@ -214,4 +214,54 @@ class TaskIntegrationTest extends IntegrationTestBase {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.priority").value("HIGH"));
     }
+
+    @Test
+    void listWithoutSortParamUsesConfiguredDefaultOrderById() throws Exception {
+        long mgrId = register("tmgr13", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr13", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+
+        mvc.perform(postAs("/api/tasks", mgrToken,
+            "{\"projectId\":" + projectId + ",\"title\":\"Zeta\",\"priority\":\"LOW\"}"))
+            .andExpect(status().isCreated());
+        mvc.perform(postAs("/api/tasks", mgrToken,
+            "{\"projectId\":" + projectId + ",\"title\":\"Alpha\",\"priority\":\"LOW\"}"))
+            .andExpect(status().isCreated());
+
+        mvc.perform(getAs("/api/tasks", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].title").value("Zeta"))
+            .andExpect(jsonPath("$[1].title").value("Alpha"));
+    }
+
+    @Test
+    void validSortParamOverridesConfiguredDefault() throws Exception {
+        long mgrId = register("tmgr14", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr14", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+
+        mvc.perform(postAs("/api/tasks", mgrToken,
+            "{\"projectId\":" + projectId + ",\"title\":\"Zeta\",\"priority\":\"LOW\"}"))
+            .andExpect(status().isCreated());
+        mvc.perform(postAs("/api/tasks", mgrToken,
+            "{\"projectId\":" + projectId + ",\"title\":\"Alpha\",\"priority\":\"LOW\"}"))
+            .andExpect(status().isCreated());
+
+        mvc.perform(getAs("/api/tasks?sort=title", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].title").value("Alpha"))
+            .andExpect(jsonPath("$[1].title").value("Zeta"));
+    }
+
+    @Test
+    void unknownSortValueIsRejected() throws Exception {
+        long mgrId = register("tmgr15", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr15", "secret123");
+
+        mvc.perform(getAs("/api/tasks?sort=bogus", mgrToken))
+            .andExpect(status().isBadRequest());
+    }
 }
