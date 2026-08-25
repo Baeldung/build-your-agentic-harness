@@ -1,5 +1,6 @@
 package com.baeldung.jiralite.security;
 
+import com.baeldung.jiralite.config.JiraLiteProperties;
 import com.baeldung.jiralite.user.Role;
 import com.baeldung.jiralite.user.User;
 import io.jsonwebtoken.Claims;
@@ -21,29 +22,29 @@ public class JwtService {
     private final SecretKey key;
     private final long expirationMinutes;
 
-    public JwtService(JwtProperties jwtProperties) {
-        this.key = Keys.hmacShaKeyFor(jwtProperties.secret().getBytes(StandardCharsets.UTF_8));
-        this.expirationMinutes = jwtProperties.expirationMinutes();
+    public JwtService(JiraLiteProperties properties) {
+        this.key = Keys.hmacShaKeyFor(properties.jwt().secret().getBytes(StandardCharsets.UTF_8));
+        this.expirationMinutes = properties.jwt().expirationMinutes();
     }
 
     public String issue(User user) {
         Instant now = Instant.now();
         return Jwts.builder()
-                .subject(user.getUsername())
-                .claim(CLAIM_USER_ID, user.getId())
-                .claim(CLAIM_ROLE, user.getRole().name())
-                .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plusSeconds(expirationMinutes * SECONDS_PER_MINUTE)))
-                .signWith(key)
-                .compact();
+            .subject(user.getUsername())
+            .claim(CLAIM_USER_ID, user.getId())
+            .claim(CLAIM_ROLE, user.getRole().name())
+            .issuedAt(Date.from(now))
+            .expiration(Date.from(now.plusSeconds(expirationMinutes * SECONDS_PER_MINUTE)))
+            .signWith(key)
+            .compact();
     }
 
     public JwtPrincipal parse(String token) {
         Claims claims = Jwts.parser()
-                .verifyWith(key)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+            .verifyWith(key)
+            .build()
+            .parseSignedClaims(token)
+            .getPayload();
         Long userId = claims.get(CLAIM_USER_ID, Long.class);
         String role = claims.get(CLAIM_ROLE, String.class);
         return new JwtPrincipal(userId, claims.getSubject(), Role.valueOf(role));
