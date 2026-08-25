@@ -5,10 +5,11 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 public record CreateTaskRequest(
-        @NotNull Long projectId,
-        @NotBlank String title,
-        String description,
-        @NotNull TaskPriority priority,
-        Long assigneeId,
-        Long sprintId,
-        LocalDate dueDate) { }
+                                @NotNull Long projectId,
+                                @NotBlank String title,
+                                String description,
+                                TaskPriority priority,
+                                Long assigneeId,
+                                Long sprintId,
+                                LocalDate dueDate) {
+}

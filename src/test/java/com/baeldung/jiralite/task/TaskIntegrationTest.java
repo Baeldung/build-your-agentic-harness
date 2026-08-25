@@ -188,4 +188,30 @@ class TaskIntegrationTest extends IntegrationTestBase {
             "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\",\"assigneeId\":" + outsiderId + "}"))
             .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void taskCreatedWithoutPriorityUsesDefaultMedium() throws Exception {
+        long mgrId = register("tmgr11", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr11", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+
+        mvc.perform(postAs("/api/tasks", mgrToken,
+            "{\"projectId\":" + projectId + ",\"title\":\"T\"}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.priority").value("MEDIUM"));
+    }
+
+    @Test
+    void explicitPriorityOverridesDefault() throws Exception {
+        long mgrId = register("tmgr12", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr12", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+
+        mvc.perform(postAs("/api/tasks", mgrToken,
+            "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"HIGH\"}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.priority").value("HIGH"));
+    }
 }

@@ -18,3 +18,5 @@ jiralite:
   jwt:
     secret: change-me-change-me-change-me-change-me-change-me-change-me
     expiration-minutes: 60
+  tasks:
+    default-priority: MEDIUM

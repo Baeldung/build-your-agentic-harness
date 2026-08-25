@@ -4,6 +4,7 @@ import com.baeldung.jiralite.audit.AuditEntityType;
 import com.baeldung.jiralite.audit.AuditEventType;
 import com.baeldung.jiralite.audit.AuditLogger;
 import com.baeldung.jiralite.audit.AuditWrite;
+import com.baeldung.jiralite.config.JiraLiteProperties;
 import com.baeldung.jiralite.project.Project;
 import com.baeldung.jiralite.project.ProjectService;
 import com.baeldung.jiralite.user.User;
@@ -15,31 +16,32 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class TaskService {
 
-    private final TaskRepository taskRepository;
+    private final TaskPersistence persistence;
     private final ProjectService projectService;
-    private final TaskMapper taskMapper;
     private final TaskAssociations associations;
     private final AuditLogger audit;
+    private final TaskPriority defaultTaskPriority;
 
-    public TaskService(TaskRepository taskRepository, ProjectService projectService, TaskMapper taskMapper,
-        TaskAssociations associations, AuditLogger audit) {
-        this.taskRepository = taskRepository;
+    public TaskService(TaskPersistence persistence, ProjectService projectService,
+        TaskAssociations associations, AuditLogger audit, JiraLiteProperties properties) {
+        this.persistence = persistence;
         this.projectService = projectService;
-        this.taskMapper = taskMapper;
         this.associations = associations;
         this.audit = audit;
+        this.defaultTaskPriority = properties.tasks().defaultPriority();
     }
 
     @Transactional
     public TaskResponse createTask(CreateTaskRequest request) {
         Project project = projectService.loadVisibleProject(request.projectId());
         User reporter = audit.currentEntity();
-        Task task = new Task(project, request.title(), request.description(), request.priority(), reporter);
+        TaskPriority priority = request.priority() != null ? request.priority() : defaultTaskPriority;
+        Task task = new Task(project, request.title(), request.description(), priority, reporter);
         associations.apply(task, request.assigneeId(), request.sprintId());
         task.setDueDate(request.dueDate());
-        Task saved = taskRepository.save(task);
+        Task saved = persistence.save(task);
         audit.log(new AuditWrite(AuditEventType.TASK_CREATED, AuditEntityType.TASK, saved.getId(), project.getId(), null));
-        return taskMapper.toResponse(saved);
+        return persistence.toResponse(saved);
     }
 
     @Transactional
@@ -52,7 +54,7 @@ public class TaskService {
         task.setDueDate(request.dueDate());
         audit.log(new AuditWrite(AuditEventType.TASK_UPDATED, AuditEntityType.TASK, task.getId(),
             task.getProject().getId(), null));
-        return taskMapper.toResponse(task);
+        return persistence.toResponse(task);
     }
 
     @Transactional
@@ -63,12 +65,12 @@ public class TaskService {
         task.setStatus(to);
         audit.log(new AuditWrite(AuditEventType.TASK_STATUS_CHANGED, AuditEntityType.TASK, task.getId(),
             task.getProject().getId(), from + " -> " + to));
-        return taskMapper.toResponse(task);
+        return persistence.toResponse(task);
     }
 
     @Transactional(readOnly = true)
     public TaskResponse getTask(Long taskId) {
-        return taskMapper.toResponse(loadVisibleTask(taskId));
+        return persistence.toResponse(loadVisibleTask(taskId));
     }
 
     @Transactional(readOnly = true)
@@ -80,8 +82,7 @@ public class TaskService {
         if (filterIds != null && filterIds.isEmpty()) {
             return List.of();
         }
-        return taskRepository.findTasks(filterIds, filter).stream()
-            .map(taskMapper::toResponse).toList();
+        return persistence.findAndMapTasks(filterIds, filter);
     }
 
     private List<Long> resolveProjectIdFilter(Long projectId) {
@@ -96,7 +97,7 @@ public class TaskService {
     }
 
     public Task loadVisibleTask(Long taskId) {
-        Task task = taskRepository.findByIdLoaded(taskId)
+        Task task = persistence.findByIdLoaded(taskId)
             .orElseThrow(() -> taskNotFound(taskId));
         try {
             projectService.requireVisible(task.getProject().getId());
