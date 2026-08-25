@@ -18,6 +18,8 @@ documents the convention.
   what-was-done / what-was-verified / what's-uncertain note, and the Evaluator's
   reasons on a revise).
 - **The verdict** — the Evaluator's final pass or revise.
+- **The lessons file** — what the Learner noticed about the run, written after
+  closeout by a role that is not part of the run: `lesson-<ticket-id>.md`.
 
 ## The metrics footer
 

@@ -26,6 +26,7 @@ public class TaskService {
     private final TaskPriority defaultTaskPriority;
     private final TaskSort defaultTaskSort;
     private final int titleMaxLength;
+    private final boolean requireDueDateForCritical;
     private final boolean reopenEnabled;
     private final Set<Role> closeRoles;
 
@@ -43,6 +44,7 @@ public class TaskService {
         this.defaultTaskPriority = properties.tasks().defaultPriority();
         this.defaultTaskSort = properties.tasks().defaultSort();
         this.titleMaxLength = properties.tasks().titleMaxLength();
+        this.requireDueDateForCritical = properties.tasks().requireDueDateForCritical();
         this.reopenEnabled = properties.workflow().reopenEnabled();
         this.closeRoles = properties.workflow().closeRoles();
     }
@@ -53,6 +55,7 @@ public class TaskService {
         Project project = projectService.loadVisibleProject(request.projectId());
         User reporter = audit.currentEntity();
         TaskPriority priority = request.priority() != null ? request.priority() : defaultTaskPriority;
+        validateDueDateForCritical(priority, request.dueDate() != null);
         Task task = new Task(project, request.title(), request.description(), priority, reporter);
         associations.apply(task, request.assigneeId(), request.sprintId());
         task.setDueDate(request.dueDate());
@@ -66,6 +69,7 @@ public class TaskService {
     @Transactional
     public TaskResponse updateTask(Long taskId, UpdateTaskRequest request) {
         validateTitleLength(request.title());
+        validateDueDateForCritical(request.priority(), request.dueDate() != null);
         Task task = loadVisibleTask(taskId);
         task.setTitle(request.title());
         task.setDescription(request.description());
@@ -123,6 +127,12 @@ public class TaskService {
     private void validateTitleLength(String title) {
         if (title.length() > titleMaxLength) {
             throw new ValidationException("Task title must not exceed " + titleMaxLength + " characters");
+        }
+    }
+
+    private void validateDueDateForCritical(TaskPriority priority, boolean hasDueDate) {
+        if (requireDueDateForCritical && priority == TaskPriority.CRITICAL && !hasDueDate) {
+            throw new ValidationException("Task due date is required for CRITICAL priority tasks");
         }
     }
 

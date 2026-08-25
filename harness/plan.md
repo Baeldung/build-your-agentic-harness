@@ -9,6 +9,7 @@
 | BAH-T5 | done   |
 | BAH-T6 | done   |
 | BAH-T7 | done   |
+| BAH-T8 | done   |
 
 The tickets live in this file now, one section each, in the order above.
 
@@ -143,3 +144,33 @@ One-time verification (run once, then discarded):
 - The MANAGER,ADMIN default preserves current close behavior exactly.
 - The reopen role check is left untouched.
 - The rejection reuses the existing forbidden path rather than a new error shape.
+
+### BAH-T8. Require a due date for critical tasks
+
+#### Intent
+Add jiralite.tasks.require-due-date-for-critical (default false): when true, a
+task whose effective priority is CRITICAL must carry a due date, on create and on
+update, and a task that does not is rejected with a 400 through the existing
+validation path. Boundaries: this one flag only; no per-priority required-field
+rules, no other field, and no change to the response shape. On create the
+priority may come from the configured default, so the check runs against the
+priority the task ends up with, not only an explicitly supplied one.
+
+#### Mechanical checks (the Evaluator re-runs)
+
+Durable automated tests (join the build):
+- With the flag on, creating a CRITICAL task with no due date is rejected with a 400.
+- With the flag on, a CRITICAL task carrying a due date is accepted.
+- With the flag on, the same rule holds on update.
+- At the default of false, create and update behave exactly as they do today.
+- The existing suite still passes: mvn test green, mvn checkstyle:check clean.
+
+One-time verification (run once, then discarded):
+- The flag binds from the typed configuration surface under jiralite.tasks, and
+  the check reads the effective priority rather than the request field.
+
+#### Acceptance criteria (the Evaluator judges)
+- The false default preserves current create and update behavior exactly.
+- A task created with no explicit priority under a CRITICAL configured default is
+  still checked.
+- The rejection reuses the existing validation path rather than a new error shape.
