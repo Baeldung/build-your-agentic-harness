@@ -23,19 +23,27 @@ public class TaskService {
     private final AuditLogger audit;
     private final TaskPriority defaultTaskPriority;
     private final TaskSort defaultTaskSort;
+    private final int titleMaxLength;
 
-    public TaskService(TaskPersistence persistence, ProjectService projectService,
-        TaskAssociations associations, AuditLogger audit, JiraLiteProperties properties) {
+    public TaskService(
+        TaskPersistence persistence,
+        ProjectService projectService,
+        TaskAssociations associations,
+        AuditLogger audit,
+        JiraLiteProperties properties
+    ) {
         this.persistence = persistence;
         this.projectService = projectService;
         this.associations = associations;
         this.audit = audit;
         this.defaultTaskPriority = properties.tasks().defaultPriority();
         this.defaultTaskSort = properties.tasks().defaultSort();
+        this.titleMaxLength = properties.tasks().titleMaxLength();
     }
 
     @Transactional
     public TaskResponse createTask(CreateTaskRequest request) {
+        validateTitleLength(request.title());
         Project project = projectService.loadVisibleProject(request.projectId());
         User reporter = audit.currentEntity();
         TaskPriority priority = request.priority() != null ? request.priority() : defaultTaskPriority;
@@ -43,20 +51,30 @@ public class TaskService {
         associations.apply(task, request.assigneeId(), request.sprintId());
         task.setDueDate(request.dueDate());
         Task saved = persistence.save(task);
-        audit.log(new AuditWrite(AuditEventType.TASK_CREATED, AuditEntityType.TASK, saved.getId(), project.getId(), null));
+        audit.log(
+            new AuditWrite(AuditEventType.TASK_CREATED, AuditEntityType.TASK, saved.getId(), project.getId(), null)
+        );
         return persistence.toResponse(saved);
     }
 
     @Transactional
     public TaskResponse updateTask(Long taskId, UpdateTaskRequest request) {
+        validateTitleLength(request.title());
         Task task = loadVisibleTask(taskId);
         task.setTitle(request.title());
         task.setDescription(request.description());
         task.setPriority(request.priority());
         associations.apply(task, request.assigneeId(), request.sprintId());
         task.setDueDate(request.dueDate());
-        audit.log(new AuditWrite(AuditEventType.TASK_UPDATED, AuditEntityType.TASK, task.getId(),
-            task.getProject().getId(), null));
+        audit.log(
+            new AuditWrite(
+                AuditEventType.TASK_UPDATED,
+                AuditEntityType.TASK,
+                task.getId(),
+                task.getProject().getId(),
+                null
+            )
+        );
         return persistence.toResponse(task);
     }
 
@@ -66,8 +84,15 @@ public class TaskService {
         TaskStatus from = task.getStatus();
         TaskWorkflow.validate(from, to, audit.currentRole());
         task.setStatus(to);
-        audit.log(new AuditWrite(AuditEventType.TASK_STATUS_CHANGED, AuditEntityType.TASK, task.getId(),
-            task.getProject().getId(), from + " -> " + to));
+        audit.log(
+            new AuditWrite(
+                AuditEventType.TASK_STATUS_CHANGED,
+                AuditEntityType.TASK,
+                task.getId(),
+                task.getProject().getId(),
+                from + " -> " + to
+            )
+        );
         return persistence.toResponse(task);
     }
 
@@ -87,6 +112,12 @@ public class TaskService {
             return List.of();
         }
         return persistence.findAndMapTasks(filterIds, filter, resolvedSort);
+    }
+
+    private void validateTitleLength(String title) {
+        if (title.length() > titleMaxLength) {
+            throw new ValidationException("Task title must not exceed " + titleMaxLength + " characters");
+        }
     }
 
     private TaskSort resolveSort(String sort) {

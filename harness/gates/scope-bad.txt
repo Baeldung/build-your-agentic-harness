@@ -1,0 +1,3 @@
+src/main/java/com/baeldung/jiralite/task/TaskService.java
+harness/roles/implementor.md
+src/test/java/com/baeldung/jiralite/task/TaskIntegrationTest.java

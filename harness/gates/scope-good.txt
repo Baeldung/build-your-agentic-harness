@@ -1,0 +1,4 @@
+src/main/java/com/baeldung/jiralite/config/JiraLiteProperties.java
+src/main/resources/application.yml
+src/main/java/com/baeldung/jiralite/task/TaskService.java
+src/test/java/com/baeldung/jiralite/task/TaskIntegrationTest.java

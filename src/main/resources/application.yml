@@ -21,3 +21,4 @@ jiralite:
   tasks:
     default-priority: MEDIUM
     default-sort: id
+    title-max-length: 255

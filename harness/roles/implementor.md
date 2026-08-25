@@ -9,12 +9,17 @@ Run the ticket's completion checks yourself, and confirm they pass, before you
 report anything as done. Once they pass, commit your change on the current branch.
 
 Then report back in a handoff note: a short prose block under three fixed
-headings, nothing more.
+headings, nothing more. Use these exact headings, verbatim:
 
-- what was done: the change you made and where, including the commit.
-- what was verified: which completion checks you ran, and their result.
-- what's uncertain: anything you were unsure about, hit at the scope boundary,
-  or deliberately left alone.
+## What was done
+The change you made and where, including the commit.
+
+## What was verified
+Which completion checks you ran, and their result.
+
+## What's uncertain
+Anything you were unsure about, hit at the scope boundary, or deliberately left
+alone.
 
 Run this seat on a solid mid model tier at a medium thinking level: the work here
 is decided, so it runs on a capable daily-driver rather than the top tier.
