@@ -22,11 +22,8 @@ class TaskCloseRolesIntegrationTest extends IntegrationTestBase {
                 postAs(
                     "/api/tasks",
                     token,
-                    "{\"projectId\":" + projectId + ",\"title\":\"" + title + "\",\"priority\":\"LOW\"}"
-                )
-            )
-                .andReturn()
-        )
+                    "{\"projectId\":" + projectId + ",\"title\":\"" + title + "\",\"priority\":\"LOW\"}"))
+                .andReturn())
             .get("id")
             .asLong();
         mvc.perform(postAs("/api/tasks/" + taskId + "/transition", token, "{\"status\":\"IN_PROGRESS\"}"));

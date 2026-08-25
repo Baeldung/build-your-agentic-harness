@@ -23,11 +23,8 @@ class TaskRequireDueDateForCriticalIntegrationTest extends IntegrationTestBase {
                 postAs(
                     "/api/tasks",
                     token,
-                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"" + priority + "\"}"
-                )
-            )
-                .andReturn()
-        )
+                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"" + priority + "\"}"))
+                .andReturn())
             .get("id")
             .asLong();
     }
@@ -43,9 +40,7 @@ class TaskRequireDueDateForCriticalIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"CRITICAL\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"CRITICAL\"}"))
             .andExpect(status().isBadRequest());
     }
 
@@ -60,9 +55,7 @@ class TaskRequireDueDateForCriticalIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"CRITICAL\",\"dueDate\":\"2026-08-01\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"CRITICAL\",\"dueDate\":\"2026-08-01\"}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.priority").value("CRITICAL"));
     }
@@ -81,9 +74,7 @@ class TaskRequireDueDateForCriticalIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"T\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"T\"}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.priority").value("MEDIUM"));
     }
@@ -100,9 +91,7 @@ class TaskRequireDueDateForCriticalIntegrationTest extends IntegrationTestBase {
             putAs(
                 "/api/tasks/" + taskId,
                 mgrToken,
-                "{\"title\":\"T\",\"priority\":\"CRITICAL\"}"
-            )
-        )
+                "{\"title\":\"T\",\"priority\":\"CRITICAL\"}"))
             .andExpect(status().isBadRequest());
     }
 
@@ -118,9 +107,7 @@ class TaskRequireDueDateForCriticalIntegrationTest extends IntegrationTestBase {
             putAs(
                 "/api/tasks/" + taskId,
                 mgrToken,
-                "{\"title\":\"T\",\"priority\":\"CRITICAL\",\"dueDate\":\"2026-08-01\"}"
-            )
-        )
+                "{\"title\":\"T\",\"priority\":\"CRITICAL\",\"dueDate\":\"2026-08-01\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.priority").value("CRITICAL"));
     }

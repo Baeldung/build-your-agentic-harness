@@ -7,7 +7,8 @@ import java.util.Set;
 
 final class TaskWorkflow {
 
-    private TaskWorkflow() {}
+    private TaskWorkflow() {
+    }
 
     static void validate(TaskStatus from, TaskStatus to, Role actorRole, boolean reopenEnabled, Set<Role> closeRoles) {
         if (from == to) {

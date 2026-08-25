@@ -15,6 +15,7 @@
 | BAH-T11 | to do |
 | BAH-T12 | done  |
 | BAH-T13 | to do |
+| BAH-T18 | human |
 
 The tickets live in this file now, one section each, in the order above.
 
@@ -309,3 +310,17 @@ One-time verification (run once, then discarded):
 #### Acceptance criteria (the Evaluator judges)
 - The default of 4000 preserves current create-comment behavior exactly.
 - The rejection reuses the existing validation path rather than a new error shape.
+
+### BAH-T18. Fully configurable task workflow
+
+#### Intent
+Let administrators define custom task statuses and transitions at runtime.
+
+#### Human decisions required before this ticket can become agentic
+- How custom statuses are modeled and persisted in place of the current enum.
+- How existing task rows migrate to the new representation.
+- How transition graphs are represented and validated.
+- Which API creates, changes, and applies a workflow.
+
+This row is human-owned at readiness. It has no unattended completion checks
+until those decisions are resolved, so /run-plan must not select it.

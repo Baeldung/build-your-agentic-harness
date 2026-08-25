@@ -10,6 +10,16 @@ top of the earlier run's record. The five folders named for a bare ticket id
 (`BAH-T4` … `BAH-T8`) predate this convention and are not renamed: they are the
 shipped record of earlier checkpoints.
 
+Every `/run-plan` invocation also creates one plan-level folder:
+
+    harness/runs/PLAN-<yyyymmdd-hhmmss>/
+
+Its plan log records the selected sequence, each exact ticket folder and
+outcome, the Learner artifact, containment and breaker transitions, and the
+final ledger. Its heartbeat is the liveness signal for the coordinator itself.
+Ticket implementation evidence remains in the normal per-ticket folders rather
+than being copied into the plan folder.
+
 The folder is kept thin: just enough to reconstruct the run without scrolling the
 conversation. The Orchestrator creates it at **run start** — specifically, once
 preflight has exited 0, because preflight refuses to run on a dirty tree and
@@ -32,7 +42,15 @@ documents the convention.
   reasons on a revise).
 - **The verdict** — the Evaluator's final pass or revise.
 - **The lessons file** — what the Learner noticed about the run, written after
-  closeout by a role that is not part of the run: `lesson-<ticket-id>.md`.
+  closeout by a role that is not part of the run: `lesson-<ticket-id>.md`. The
+  caller gives the Learner this exact timestamped folder, so a rerun cannot be
+  confused with an older ticket folder.
+
+For `/run-plan`, the Learner runs after every ticket reaches a truthful closeout
+boundary. The coordinator commits the proposal with its plan trace before the
+next ticket starts. A contained failed attempt keeps its product delta in a
+named stash for human reference while restoring only its ticket artifacts for
+the Learner and morning review.
 
 ## The metrics footer
 
@@ -48,7 +66,10 @@ exits, after the Orchestrator's last write and outside its session, so nothing
 inside the run can read it. That breakdown is the figure to trust when you have
 it — the top-level total undercounts once subagents are involved — but it is the
 launcher's to record, and the launcher writes nothing today. The footer's value
-isn't any single number; it's the trend across runs.
+isn't any single number; it's the trend across runs. For `/run-plan`, the exit
+envelope covers the whole plan session. The harness keeps it separate from
+labelled per-ticket estimates because it cannot truthfully attribute that
+whole-session usage to exact tickets.
 
 **The requirement itself now lives in `harness/roles/orchestrator.md`.** It sat
 only here for five runs and one run log shipped without a footer; a rule that
@@ -73,6 +94,12 @@ uncaptured stderr goes nowhere at all.
 
 Nothing executable is committed here. This block is the launcher, and it is the
 first thing in this harness that is rewritten per machine rather than copied.
+
+The overnight entry point uses the same launcher shape with `/run-plan` in the
+prompt and a timeout sized for the full serial queue. Its stdout and stderr name
+the plan run and remain outside the repository. The morning review starts from
+the final ledger and per-ticket outcomes; it does not assign a color or summary
+status to the plan as a whole.
 
 **No permission flag appears on the command line.** The unattended posture is
 `permissions.defaultMode` in `.claude/settings.json`, so an unattended run is
