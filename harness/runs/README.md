@@ -1,9 +1,9 @@
 # Run Artifacts
 
 Every `/run-ticket` run leaves its record here, in a per-run folder named for the
-run:
+ticket it ran:
 
-    harness/runs/<run-id>/
+    harness/runs/<ticket-id>/
 
 The folder is kept thin: just enough to reconstruct the run without scrolling the
 conversation. The Orchestrator creates it as part of closeout; this README only

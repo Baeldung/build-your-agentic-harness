@@ -29,7 +29,7 @@ public class AuditLogger {
     public User currentEntity() {
         Long id = currentUser.id();
         return userRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("User " + id + " not found"));
+            .orElseThrow(() -> new NotFoundException("User " + id + " not found"));
     }
 
     public Long currentId() {

@@ -5,7 +5,8 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 public record CreateSprintRequest(
-        @NotNull Long projectId,
-        @NotBlank String name,
-        LocalDate startDate,
-        LocalDate endDate) { }
+                                  @NotNull Long projectId,
+                                  @NotBlank String name,
+                                  LocalDate startDate,
+                                  LocalDate endDate) {
+}

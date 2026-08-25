@@ -13,28 +13,28 @@ class AuthIntegrationTest extends IntegrationTestBase {
     @Test
     void registerCreatesDeveloperAndIgnoresRoleInBody() throws Exception {
         mvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"alice\",\"password\":\"secret123\",\"role\":\"ADMIN\"}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("DEVELOPER"));
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"username\":\"alice\",\"password\":\"secret123\",\"role\":\"ADMIN\"}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.role").value("DEVELOPER"));
     }
 
     @Test
     void registerWithDuplicateUsernameReturns409() throws Exception {
         register("bob", "secret123");
         mvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"bob\",\"password\":\"otherpass\"}"))
-                .andExpect(status().isConflict());
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"username\":\"bob\",\"password\":\"otherpass\"}"))
+            .andExpect(status().isConflict());
     }
 
     @Test
     void loginWithBadPasswordReturns401() throws Exception {
         register("carol", "secret123");
         mvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"carol\",\"password\":\"wrong\"}"))
-                .andExpect(status().isUnauthorized());
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"username\":\"carol\",\"password\":\"wrong\"}"))
+            .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -48,8 +48,8 @@ class AuthIntegrationTest extends IntegrationTestBase {
     @Test
     void unauthenticatedRequestIsRejected() throws Exception {
         mvc.perform(post("/api/projects")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"x\"}"))
-                .andExpect(status().isUnauthorized());
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"name\":\"x\"}"))
+            .andExpect(status().isUnauthorized());
     }
 }

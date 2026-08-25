@@ -23,7 +23,7 @@ public class ProjectService {
     private final AuditLogger audit;
 
     public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ProjectMapper projectMapper,
-                          AuditLogger audit) {
+        AuditLogger audit) {
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.projectMapper = projectMapper;
@@ -43,9 +43,7 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public List<ProjectResponse> listProjects() {
-        List<Project> projects = audit.isAdmin()
-                ? projectRepository.findAllWithMembers()
-                : projectRepository.findAllForMember(audit.currentId());
+        List<Project> projects = audit.isAdmin() ? projectRepository.findAllWithMembers() : projectRepository.findAllForMember(audit.currentId());
         return projects.stream().map(projectMapper::toResponse).toList();
     }
 
@@ -58,10 +56,10 @@ public class ProjectService {
     public ProjectResponse addMember(Long projectId, Long userId) {
         Project project = loadProjectForManagement(projectId);
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
+            .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
         project.getMembers().add(user);
         audit.log(new AuditWrite(AuditEventType.MEMBER_ADDED, AuditEntityType.PROJECT, project.getId(), project.getId(),
-                "userId=" + userId));
+            "userId=" + userId));
         return projectMapper.toResponse(project);
     }
 
@@ -73,13 +71,13 @@ public class ProjectService {
             throw new NotFoundException("User " + userId + " not a member");
         }
         audit.log(new AuditWrite(AuditEventType.MEMBER_REMOVED, AuditEntityType.PROJECT, project.getId(), project.getId(),
-                "userId=" + userId));
+            "userId=" + userId));
     }
 
     @Transactional(readOnly = true)
     public Project loadVisibleProject(Long projectId) {
         Project project = projectRepository.findByIdWithMembers(projectId)
-                .orElseThrow(() -> notFound(projectId));
+            .orElseThrow(() -> notFound(projectId));
         if (!audit.isAdmin() && !project.hasMember(audit.currentId())) {
             throw notFound(projectId);
         }
@@ -94,7 +92,7 @@ public class ProjectService {
     @Transactional(readOnly = true)
     public void requireMember(Long projectId, Long userId) {
         Project project = projectRepository.findByIdWithMembers(projectId)
-                .orElseThrow(() -> notFound(projectId));
+            .orElseThrow(() -> notFound(projectId));
         if (!project.hasMember(userId)) {
             throw new ValidationException("User " + userId + " is not a member of project " + projectId);
         }
@@ -110,7 +108,7 @@ public class ProjectService {
 
     private Project loadProjectForManagement(Long projectId) {
         Project project = projectRepository.findByIdWithMembers(projectId)
-                .orElseThrow(() -> notFound(projectId));
+            .orElseThrow(() -> notFound(projectId));
         if (audit.isAdmin()) {
             return project;
         }

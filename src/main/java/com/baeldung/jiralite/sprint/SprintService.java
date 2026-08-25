@@ -23,7 +23,7 @@ public class SprintService {
     private final AuditLogger audit;
 
     public SprintService(SprintRepository sprintRepository, ProjectService projectService, SprintMapper sprintMapper,
-                         AuditLogger audit) {
+        AuditLogger audit) {
         this.sprintRepository = sprintRepository;
         this.projectService = projectService;
         this.sprintMapper = sprintMapper;
@@ -46,7 +46,7 @@ public class SprintService {
         }
         sprint.setStatus(SprintStatus.ACTIVE);
         audit.log(new AuditWrite(AuditEventType.SPRINT_STARTED, AuditEntityType.SPRINT, sprint.getId(),
-                sprint.getProject().getId(), null));
+            sprint.getProject().getId(), null));
         return sprintMapper.toResponse(sprint);
     }
 
@@ -58,7 +58,7 @@ public class SprintService {
         }
         sprint.setStatus(SprintStatus.COMPLETED);
         audit.log(new AuditWrite(AuditEventType.SPRINT_COMPLETED, AuditEntityType.SPRINT, sprint.getId(),
-                sprint.getProject().getId(), null));
+            sprint.getProject().getId(), null));
         return sprintMapper.toResponse(sprint);
     }
 
@@ -70,7 +70,7 @@ public class SprintService {
 
     public Sprint loadVisibleSprint(Long sprintId) {
         Sprint sprint = sprintRepository.findById(sprintId)
-                .orElseThrow(() -> sprintNotFound(sprintId));
+            .orElseThrow(() -> sprintNotFound(sprintId));
         try {
             projectService.requireVisible(sprint.getProject().getId());
         } catch (NotFoundException e) {

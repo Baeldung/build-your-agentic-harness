@@ -7,11 +7,11 @@ public class SprintMapper {
 
     public SprintResponse toResponse(Sprint sprint) {
         return new SprintResponse(
-                sprint.getId(),
-                sprint.getProject().getId(),
-                sprint.getName(),
-                sprint.getStartDate(),
-                sprint.getEndDate(),
-                sprint.getStatus());
+            sprint.getId(),
+            sprint.getProject().getId(),
+            sprint.getName(),
+            sprint.getStartDate(),
+            sprint.getEndDate(),
+            sprint.getStatus());
     }
 }

@@ -29,7 +29,7 @@ public class TaskAssociations {
             return;
         }
         User assignee = userRepository.findById(assigneeId)
-                .orElseThrow(() -> new ValidationException("Assignee " + assigneeId + " not found"));
+            .orElseThrow(() -> new ValidationException("Assignee " + assigneeId + " not found"));
         if (!task.getProject().hasMember(assignee.getId())) {
             throw new ValidationException("Assignee " + assigneeId + " is not a member of the project");
         }
@@ -42,7 +42,7 @@ public class TaskAssociations {
             return;
         }
         Sprint sprint = sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ValidationException("Sprint " + sprintId + " not found"));
+            .orElseThrow(() -> new ValidationException("Sprint " + sprintId + " not found"));
         if (!sprint.getProject().getId().equals(task.getProject().getId())) {
             throw new ValidationException("Sprint " + sprintId + " is not in this project");
         }

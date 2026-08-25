@@ -17,8 +17,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "audit_entries", indexes = {
-        @Index(name = "idx_audit_project", columnList = "project_id"),
-        @Index(name = "idx_audit_entity", columnList = "entityType,entityId")
+    @Index(name = "idx_audit_project", columnList = "project_id"),
+    @Index(name = "idx_audit_entity", columnList = "entityType,entityId")
 })
 public class AuditEntry {
 

@@ -8,12 +8,12 @@ import org.springframework.data.repository.query.Param;
 
 public interface AuditRepository extends JpaRepository<AuditEntry, Long> {
 
-    @EntityGraph(attributePaths = {"actor"})
+    @EntityGraph(attributePaths = { "actor" })
     @Query("select a from AuditEntry a where a.projectId = :projectId order by a.timestamp desc")
     List<AuditEntry> findByProject(@Param("projectId") Long projectId);
 
-    @EntityGraph(attributePaths = {"actor"})
-    @Query("select a from AuditEntry a where a.entityType = com.baeldung.jiralite.audit.AuditEntityType.TASK"
-            + " and a.entityId = :taskId order by a.timestamp desc")
+    @EntityGraph(attributePaths = { "actor" })
+    @Query("select a from AuditEntry a where a.entityType = com.baeldung.jiralite.audit.AuditEntityType.TASK" +
+        " and a.entityId = :taskId order by a.timestamp desc")
     List<AuditEntry> findByTask(@Param("taskId") Long taskId);
 }

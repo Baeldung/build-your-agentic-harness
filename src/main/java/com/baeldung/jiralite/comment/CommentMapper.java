@@ -7,10 +7,10 @@ public class CommentMapper {
 
     public CommentResponse toResponse(Comment comment) {
         return new CommentResponse(
-                comment.getId(),
-                comment.getTask().getId(),
-                comment.getAuthor().getId(),
-                comment.getBody(),
-                comment.getCreatedAt());
+            comment.getId(),
+            comment.getTask().getId(),
+            comment.getAuthor().getId(),
+            comment.getBody(),
+            comment.getCreatedAt());
     }
 }

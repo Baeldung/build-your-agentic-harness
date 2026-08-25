@@ -19,7 +19,7 @@ public class CommentService {
     private final AuditLogger audit;
 
     public CommentService(CommentRepository commentRepository, TaskService taskService, CommentMapper commentMapper,
-                          AuditLogger audit) {
+        AuditLogger audit) {
         this.commentRepository = commentRepository;
         this.taskService = taskService;
         this.commentMapper = commentMapper;
@@ -31,7 +31,7 @@ public class CommentService {
         Task task = taskService.loadVisibleTask(taskId);
         Comment saved = commentRepository.save(new Comment(task, audit.currentEntity(), body));
         audit.log(new AuditWrite(AuditEventType.COMMENT_ADDED, AuditEntityType.COMMENT, saved.getId(),
-                task.getProject().getId(), "taskId=" + taskId));
+            task.getProject().getId(), "taskId=" + taskId));
         return commentMapper.toResponse(saved);
     }
 

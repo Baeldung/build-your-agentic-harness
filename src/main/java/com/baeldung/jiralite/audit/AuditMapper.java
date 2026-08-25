@@ -7,13 +7,13 @@ public class AuditMapper {
 
     public AuditResponse toResponse(AuditEntry entry) {
         return new AuditResponse(
-                entry.getId(),
-                entry.getEventType(),
-                entry.getActor().getId(),
-                entry.getEntityType(),
-                entry.getEntityId(),
-                entry.getProjectId(),
-                entry.getTimestamp(),
-                entry.getDetails());
+            entry.getId(),
+            entry.getEventType(),
+            entry.getActor().getId(),
+            entry.getEntityType(),
+            entry.getEntityId(),
+            entry.getProjectId(),
+            entry.getTimestamp(),
+            entry.getDetails());
     }
 }

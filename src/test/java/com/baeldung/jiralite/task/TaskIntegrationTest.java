@@ -27,9 +27,7 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"T1\",\"priority\":\"HIGH\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"T1\",\"priority\":\"HIGH\"}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.status").value("OPEN"));
     }
@@ -48,9 +46,7 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 outsiderToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"))
             .andExpect(status().isNotFound());
     }
 
@@ -65,10 +61,8 @@ class TaskIntegrationTest extends IntegrationTestBase {
                 postAs(
                     "/api/tasks",
                     mgrToken,
-                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"
-                )
-            ).andReturn()
-        )
+                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"))
+                .andReturn())
             .get("id")
             .asLong();
 
@@ -87,10 +81,8 @@ class TaskIntegrationTest extends IntegrationTestBase {
                 postAs(
                     "/api/tasks",
                     mgrToken,
-                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"
-                )
-            ).andReturn()
-        )
+                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"))
+                .andReturn())
             .get("id")
             .asLong();
 
@@ -122,10 +114,8 @@ class TaskIntegrationTest extends IntegrationTestBase {
                 postAs(
                     "/api/tasks",
                     mgrToken,
-                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"
-                )
-            ).andReturn()
-        )
+                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"))
+                .andReturn())
             .get("id")
             .asLong();
         mvc.perform(postAs("/api/tasks/" + taskId + "/transition", mgrToken, "{\"status\":\"IN_PROGRESS\"}"));
@@ -148,10 +138,8 @@ class TaskIntegrationTest extends IntegrationTestBase {
                 postAs(
                     "/api/tasks",
                     mgrToken,
-                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"
-                )
-            ).andReturn()
-        )
+                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"))
+                .andReturn())
             .get("id")
             .asLong();
 
@@ -170,9 +158,7 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"
-            )
-        );
+                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"));
 
         register("outsider7", "secret123");
         String outToken = login("outsider7", "secret123");
@@ -192,28 +178,21 @@ class TaskIntegrationTest extends IntegrationTestBase {
                 postAs(
                     "/api/sprints",
                     mgrToken,
-                    "{\"projectId\":" + projectId + ",\"name\":\"S1\"}"
-                )
-            ).andReturn()
-        )
+                    "{\"projectId\":" + projectId + ",\"name\":\"S1\"}"))
+                .andReturn())
             .get("id")
             .asLong();
         mvc.perform(
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"InSprint\",\"priority\":\"LOW\",\"sprintId\":" + sprintId
-                    + "}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"InSprint\",\"priority\":\"LOW\",\"sprintId\":" + sprintId + "}"))
             .andExpect(status().isCreated());
         mvc.perform(
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"InBacklog\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"InBacklog\",\"priority\":\"LOW\"}"))
             .andExpect(status().isCreated());
 
         mvc.perform(getAs("/api/tasks?backlog=true", mgrToken))
@@ -233,28 +212,21 @@ class TaskIntegrationTest extends IntegrationTestBase {
                 postAs(
                     "/api/sprints",
                     mgrToken,
-                    "{\"projectId\":" + projectId + ",\"name\":\"S1\"}"
-                )
-            ).andReturn()
-        )
+                    "{\"projectId\":" + projectId + ",\"name\":\"S1\"}"))
+                .andReturn())
             .get("id")
             .asLong();
         mvc.perform(
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"InSprint\",\"priority\":\"LOW\",\"sprintId\":" + sprintId
-                    + "}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"InSprint\",\"priority\":\"LOW\",\"sprintId\":" + sprintId + "}"))
             .andExpect(status().isCreated());
         mvc.perform(
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"InBacklog\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"InBacklog\",\"priority\":\"LOW\"}"))
             .andExpect(status().isCreated());
 
         mvc.perform(getAs("/api/tasks", mgrToken))
@@ -274,10 +246,7 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\",\"assigneeId\":" + outsiderId
-                    + "}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\",\"assigneeId\":" + outsiderId + "}"))
             .andExpect(status().isBadRequest());
     }
 
@@ -292,9 +261,7 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"T\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"T\"}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.priority").value("MEDIUM"));
     }
@@ -310,9 +277,7 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"HIGH\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"HIGH\"}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.priority").value("HIGH"));
     }
@@ -328,17 +293,13 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"Zeta\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"Zeta\",\"priority\":\"LOW\"}"))
             .andExpect(status().isCreated());
         mvc.perform(
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"Alpha\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"Alpha\",\"priority\":\"LOW\"}"))
             .andExpect(status().isCreated());
 
         mvc.perform(getAs("/api/tasks", mgrToken))
@@ -358,17 +319,13 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"Zeta\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"Zeta\",\"priority\":\"LOW\"}"))
             .andExpect(status().isCreated());
         mvc.perform(
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"Alpha\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"Alpha\",\"priority\":\"LOW\"}"))
             .andExpect(status().isCreated());
 
         mvc.perform(getAs("/api/tasks?sort=title", mgrToken))
@@ -399,9 +356,7 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"" + title + "\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"" + title + "\",\"priority\":\"LOW\"}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.title").value(title));
     }
@@ -418,10 +373,34 @@ class TaskIntegrationTest extends IntegrationTestBase {
             postAs(
                 "/api/tasks",
                 mgrToken,
-                "{\"projectId\":" + projectId + ",\"title\":\"" + title + "\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"projectId\":" + projectId + ",\"title\":\"" + title + "\",\"priority\":\"LOW\"}"))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void managerCanReopenClosedTaskAtDefault() throws Exception {
+        long mgrId = register("tmgr19", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr19", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        long taskId = parse(
+            mvc.perform(
+                postAs(
+                    "/api/tasks",
+                    mgrToken,
+                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"))
+                .andReturn())
+            .get("id")
+            .asLong();
+
+        mvc.perform(postAs("/api/tasks/" + taskId + "/transition", mgrToken, "{\"status\":\"IN_PROGRESS\"}"));
+        mvc.perform(postAs("/api/tasks/" + taskId + "/transition", mgrToken, "{\"status\":\"IN_REVIEW\"}"));
+        mvc.perform(postAs("/api/tasks/" + taskId + "/transition", mgrToken, "{\"status\":\"DONE\"}"));
+        mvc.perform(postAs("/api/tasks/" + taskId + "/transition", mgrToken, "{\"status\":\"CLOSED\"}"));
+
+        mvc.perform(postAs("/api/tasks/" + taskId + "/transition", mgrToken, "{\"status\":\"OPEN\"}"))
+            .andExpect(status().isNoContent())
+            .andExpect(content().string(""));
     }
 
     @Test
@@ -435,10 +414,8 @@ class TaskIntegrationTest extends IntegrationTestBase {
                 postAs(
                     "/api/tasks",
                     mgrToken,
-                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"
-                )
-            ).andReturn()
-        )
+                    "{\"projectId\":" + projectId + ",\"title\":\"T\",\"priority\":\"LOW\"}"))
+                .andReturn())
             .get("id")
             .asLong();
         String title = "T".repeat(256);
@@ -447,9 +424,7 @@ class TaskIntegrationTest extends IntegrationTestBase {
             putAs(
                 "/api/tasks/" + taskId,
                 mgrToken,
-                "{\"title\":\"" + title + "\",\"priority\":\"LOW\"}"
-            )
-        )
+                "{\"title\":\"" + title + "\",\"priority\":\"LOW\"}"))
             .andExpect(status().isBadRequest());
     }
 }

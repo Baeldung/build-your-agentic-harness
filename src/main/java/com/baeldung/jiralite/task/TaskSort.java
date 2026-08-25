@@ -3,6 +3,7 @@ package com.baeldung.jiralite.task;
 import java.util.Optional;
 
 public enum TaskSort {
+
     ID("id"),
     TITLE("title"),
     STATUS("status"),

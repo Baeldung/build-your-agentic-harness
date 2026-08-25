@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface CommentRepository extends JpaRepository<Comment, Long> {
 
-    @EntityGraph(attributePaths = {"author"})
+    @EntityGraph(attributePaths = { "author" })
     @Query("select c from Comment c where c.task.id = :taskId order by c.createdAt")
     List<Comment> findByTaskId(@Param("taskId") Long taskId);
 }

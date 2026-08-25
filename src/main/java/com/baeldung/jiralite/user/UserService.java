@@ -34,16 +34,14 @@ public class UserService {
     @Transactional
     public UserResponse changeRole(Long userId, Role newRole) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
-        if (user.getRole() == Role.ADMIN && newRole != Role.ADMIN
-                && audit.currentId().equals(user.getId())
-                && userRepository.countByRole(Role.ADMIN) <= 1) {
+            .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
+        if (user.getRole() == Role.ADMIN && newRole != Role.ADMIN && audit.currentId().equals(user.getId()) && userRepository.countByRole(Role.ADMIN) <= 1) {
             throw new ConflictException("Cannot demote the last ADMIN");
         }
         Role oldRole = user.getRole();
         user.setRole(newRole);
         audit.log(new AuditWrite(AuditEventType.USER_ROLE_CHANGED, AuditEntityType.USER, user.getId(), null,
-                oldRole + " -> " + newRole));
+            oldRole + " -> " + newRole));
         return userMapper.toResponse(user);
     }
 }

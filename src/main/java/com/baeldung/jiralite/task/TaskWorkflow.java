@@ -9,27 +9,38 @@ final class TaskWorkflow {
     private TaskWorkflow() {
     }
 
-    static void validate(TaskStatus from, TaskStatus to, Role actorRole) {
+    static void validate(TaskStatus from, TaskStatus to, Role actorRole, boolean reopenEnabled) {
         if (from == to) {
             throw new ConflictException("Task is already in " + to);
         }
         if (to == TaskStatus.CLOSED) {
-            requireManagerOrAdmin(actorRole, "transitioning to CLOSED");
-            if (from != TaskStatus.DONE) {
-                throw new ConflictException("Only DONE tasks can be CLOSED");
-            }
+            validateClose(from, actorRole);
             return;
         }
         if (from == TaskStatus.CLOSED) {
-            if (to != TaskStatus.OPEN) {
-                throw new ConflictException("CLOSED tasks can only be reopened to OPEN");
-            }
-            requireManagerOrAdmin(actorRole, "reopening a task");
+            validateReopen(to, actorRole, reopenEnabled);
             return;
         }
         if (!isForwardStep(from, to)) {
             throw new ConflictException("Invalid transition from " + from + " to " + to);
         }
+    }
+
+    private static void validateClose(TaskStatus from, Role actorRole) {
+        requireManagerOrAdmin(actorRole, "transitioning to CLOSED");
+        if (from != TaskStatus.DONE) {
+            throw new ConflictException("Only DONE tasks can be CLOSED");
+        }
+    }
+
+    private static void validateReopen(TaskStatus to, Role actorRole, boolean reopenEnabled) {
+        if (to != TaskStatus.OPEN) {
+            throw new ConflictException("CLOSED tasks can only be reopened to OPEN");
+        }
+        if (!reopenEnabled) {
+            throw new ConflictException("Reopening tasks is disabled");
+        }
+        requireManagerOrAdmin(actorRole, "reopening a task");
     }
 
     private static boolean isForwardStep(TaskStatus from, TaskStatus to) {

@@ -40,17 +40,16 @@ public abstract class IntegrationTestBase {
     @BeforeEach
     void setUpMvc() {
         mvc = MockMvcBuilders.webAppContextSetup(context)
-                .apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity())
-                .build();
+            .apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity())
+            .build();
     }
 
     protected long register(String username, String password) throws Exception {
         String body = String.format("{\"username\":\"%s\",\"password\":\"%s\"}", username, password);
         MvcResult res = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andReturn();
+            .andReturn();
         if (res.getResponse().getStatus() != 201) {
-            throw new IllegalStateException("register failed: " + res.getResponse().getStatus()
-                    + " " + res.getResponse().getContentAsString());
+            throw new IllegalStateException("register failed: " + res.getResponse().getStatus() + " " + res.getResponse().getContentAsString());
         }
         JsonNode node = json.readTree(res.getResponse().getContentAsString());
         return node.get("id").asLong();
@@ -59,7 +58,7 @@ public abstract class IntegrationTestBase {
     protected String login(String username, String password) throws Exception {
         String body = String.format("{\"username\":\"%s\",\"password\":\"%s\"}", username, password);
         MvcResult res = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andReturn();
+            .andReturn();
         if (res.getResponse().getStatus() != 200) {
             throw new IllegalStateException("login failed: " + res.getResponse().getStatus());
         }
