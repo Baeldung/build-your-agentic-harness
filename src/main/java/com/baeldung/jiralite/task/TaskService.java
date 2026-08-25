@@ -116,7 +116,25 @@ public class TaskService {
             return List.of();
         }
         TaskSortField sortField = resolveSort(filter.sort());
-        return persistence.findAndMapTasks(filterIds, filter, Sort.by(sortField.property()));
+        TaskFilter effectiveFilter = normalizeQuery(filter);
+        return persistence.findAndMapTasks(filterIds, effectiveFilter, Sort.by(sortField.property()));
+    }
+
+    private TaskFilter normalizeQuery(TaskFilter filter) {
+        if (filter.q() == null || !filter.q().isBlank()) {
+            return filter;
+        }
+        return new TaskFilter(
+            filter.status(),
+            filter.priority(),
+            filter.assignee(),
+            filter.sprint(),
+            filter.backlog(),
+            filter.projectId(),
+            filter.dueBefore(),
+            filter.dueAfter(),
+            null,
+            filter.sort());
     }
 
     private TaskSortField resolveSort(String sortParam) {

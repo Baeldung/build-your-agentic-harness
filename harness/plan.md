@@ -10,6 +10,11 @@
 | BAH-T6 | done   |
 | BAH-T7 | done   |
 | BAH-T8 | done   |
+| BAH-T9 | to do  |
+| BAH-T10 | done  |
+| BAH-T11 | to do |
+| BAH-T12 | done  |
+| BAH-T13 | to do |
 
 The tickets live in this file now, one section each, in the order above.
 
@@ -173,4 +178,134 @@ One-time verification (run once, then discarded):
 - The false default preserves current create and update behavior exactly.
 - A task created with no explicit priority under a CRITICAL configured default is
   still checked.
+- The rejection reuses the existing validation path rather than a new error shape.
+
+### BAH-T9. Configurable task-list result cap
+
+#### Intent
+Add jiralite.tasks.max-results (default 0). Zero leaves the existing task-list
+query unbounded, a positive value caps it at that many rows, and a negative value
+is invalid. Boundaries: the single list query only; the
+endpoint stays a plain List (no Page<T> — the response shape must not change),
+and the existing filters and sort are untouched.
+
+#### Mechanical checks (the Evaluator re-runs)
+
+Durable automated tests (join the build):
+- With a small positive cap and more matching rows than the cap, the list returns
+  exactly the capped rows in the existing sort order.
+- With the default 0 and the same fixture, every matching row is returned.
+- A negative max-results value is rejected as invalid configuration.
+- The existing suite still passes: mvn test green, mvn checkstyle:check clean.
+
+One-time verification (run once, then discarded):
+- The setting binds from the typed configuration surface under jiralite.tasks,
+  and a positive cap is applied to the query rather than truncating the mapped
+  result in memory.
+
+#### Acceptance criteria (the Evaluator judges)
+- The default of 0 preserves the current unbounded response contract.
+- Positive values cap the existing query, while negative values fail validation.
+- The change adds no pagination and no alternate endpoint.
+
+### BAH-T10. Due-date range filter
+
+#### Intent
+Add dueBefore and dueAfter to GET /api/tasks as strict LocalDate boundaries: a
+task matches dueBefore only when its due date falls strictly before that date,
+and dueAfter only when it falls strictly after. A task with no due date is
+excluded whenever either bound is present. Boundaries: the existing bounded list
+query only; visibility, sort, the other filters, and the plain-list response are
+unchanged.
+
+#### Mechanical checks (the Evaluator re-runs)
+
+Durable automated tests (join the build):
+- dueBefore alone excludes tasks due on or after that date.
+- dueAfter alone excludes tasks due on or before that date.
+- Supplied together, the two bounds apply as a combined range.
+- A task due exactly on a boundary date is excluded.
+- A task with no due date is excluded when either bound is present, and still
+  returned when neither is.
+- The existing suite still passes: mvn test green, mvn checkstyle:check clean.
+
+One-time verification (run once, then discarded):
+- Both predicates live in the existing bounded query rather than in filtering
+  applied after the query returns.
+
+#### Acceptance criteria (the Evaluator judges)
+- The parameter names match strict before/after behavior.
+- No alternate endpoint or response shape is introduced.
+
+### BAH-T11. Multi-value status filter
+
+#### Intent
+Accept a comma-separated status parameter such as OPEN,IN_PROGRESS on
+GET /api/tasks, matching a task whose status is any of the supplied values. A
+missing parameter keeps the list unfiltered by status. Boundaries: the status
+filter only; the status values themselves, the other filters, and the response
+shape are unchanged.
+
+#### Mechanical checks (the Evaluator re-runs)
+
+Durable automated tests (join the build):
+- A single status filters exactly as it does today.
+- Several comma-separated statuses return the tasks in any of them.
+- A missing value leaves the list unfiltered by status.
+- An invalid value is rejected through the existing validation path.
+- The other filters still compose with a status list.
+- The existing suite still passes: mvn test green, mvn checkstyle:check clean.
+
+#### Acceptance criteria (the Evaluator judges)
+- The change extends the existing query rather than adding a second one.
+- The rejection reuses the existing validation path rather than a new error shape.
+
+### BAH-T12. Task title text-search filter
+
+#### Intent
+Add q to GET /api/tasks as a case-insensitive title-contains filter. A missing
+or blank q leaves the list unfiltered. Every supplied character is literal:
+`%`, `_`, and all other query text are not wildcard syntax. Boundaries: task
+titles only; visibility, sort, the other filters, and the plain-list response
+are unchanged.
+
+#### Mechanical checks (the Evaluator re-runs)
+
+Durable automated tests (join the build):
+- q matches a title substring regardless of case.
+- `%` and `_` each match only titles containing that literal character.
+- A non-matching q returns no rows.
+- A missing q and a blank q both leave the list unfiltered.
+- q composes with the existing filters.
+- The existing suite still passes: mvn test green, mvn checkstyle:check clean.
+
+One-time verification (run once, then discarded):
+- The predicate is part of the existing bounded query rather than filtering
+  applied after the query returns.
+
+#### Acceptance criteria (the Evaluator judges)
+- The search applies to titles only, and no other field is matched.
+- No new endpoint or response shape is introduced.
+
+### BAH-T13. Configurable comment-body maximum length
+
+#### Intent
+Add jiralite.comments.max-length (default 4000) and enforce it as a service-side
+rule in CommentService, removing the hardcoded @Size maximum from the request
+field. Boundaries: comment-body length only; no other comment rule and no change
+to the response shape.
+
+#### Mechanical checks (the Evaluator re-runs)
+
+Durable automated tests (join the build):
+- A body at the configured limit is accepted.
+- A body over the limit is rejected with a 400 through the existing validation path.
+- The existing suite still passes: mvn test green, mvn checkstyle:check clean.
+
+One-time verification (run once, then discarded):
+- No @Size(max=...) on the comment body and no hardcoded length literal in Java;
+  the limit binds from the typed configuration surface under jiralite.comments.
+
+#### Acceptance criteria (the Evaluator judges)
+- The default of 4000 preserves current create-comment behavior exactly.
 - The rejection reuses the existing validation path rather than a new error shape.

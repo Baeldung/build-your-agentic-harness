@@ -5,6 +5,7 @@ import java.nio.file.*;
 import java.util.List;
 
 class CommitScope {
+
     static final String[] ALLOWED = { "src/main/", "src/test/" };
 
     public static void main(String[] args) throws Exception {
@@ -13,7 +14,11 @@ class CommitScope {
             System.exit(2);
         }
         List<String> paths = Files.readAllLines(Path.of(args[0]));
-        for (String path : paths) {
+        for (int i = 0; i < paths.size(); i++) {
+            String path = paths.get(i);
+            if (i == 0 && path.startsWith("\uFEFF")) {
+                path = path.substring(1);
+            }
             if (path.isBlank()) {
                 continue;
             }

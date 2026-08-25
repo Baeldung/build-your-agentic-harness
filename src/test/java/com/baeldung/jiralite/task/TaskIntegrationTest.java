@@ -4,6 +4,7 @@ import com.baeldung.jiralite.IntegrationTestBase;
 import com.baeldung.jiralite.user.Role;
 import org.junit.jupiter.api.Test;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -435,6 +436,84 @@ class TaskIntegrationTest extends IntegrationTestBase {
             .andExpect(jsonPath("$[2].title").value("Charlie"));
     }
 
+    private void createTaskWithDueDate(String token, long projectId, String title, String dueDate) throws Exception {
+        String dueDateJson = dueDate == null ? "" : ",\"dueDate\":\"" + dueDate + "\"";
+        mvc.perform(
+            postAs(
+                "/api/tasks",
+                token,
+                "{\"projectId\":" + projectId + ",\"title\":\"" + title + "\",\"priority\":\"LOW\"" + dueDateJson +
+                    "}"))
+            .andExpect(status().isCreated());
+    }
+
+    @Test
+    void dueBeforeExcludesTasksDueOnOrAfterThatDate() throws Exception {
+        long mgrId = register("tmgr24", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr24", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        createTaskWithDueDate(mgrToken, projectId, "Earlier", "2026-01-01");
+        createTaskWithDueDate(mgrToken, projectId, "OnBoundary", "2026-01-10");
+        createTaskWithDueDate(mgrToken, projectId, "Later", "2026-01-20");
+
+        mvc.perform(getAs("/api/tasks?dueBefore=2026-01-10", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].title").value("Earlier"));
+    }
+
+    @Test
+    void dueAfterExcludesTasksDueOnOrBeforeThatDate() throws Exception {
+        long mgrId = register("tmgr25", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr25", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        createTaskWithDueDate(mgrToken, projectId, "Earlier", "2026-01-01");
+        createTaskWithDueDate(mgrToken, projectId, "OnBoundary", "2026-01-10");
+        createTaskWithDueDate(mgrToken, projectId, "Later", "2026-01-20");
+
+        mvc.perform(getAs("/api/tasks?dueAfter=2026-01-10", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].title").value("Later"));
+    }
+
+    @Test
+    void dueBeforeAndDueAfterCombineAsARange() throws Exception {
+        long mgrId = register("tmgr26", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr26", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        createTaskWithDueDate(mgrToken, projectId, "TooEarly", "2026-01-01");
+        createTaskWithDueDate(mgrToken, projectId, "InRange", "2026-01-10");
+        createTaskWithDueDate(mgrToken, projectId, "TooLate", "2026-01-20");
+
+        mvc.perform(getAs("/api/tasks?dueAfter=2026-01-05&dueBefore=2026-01-15", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].title").value("InRange"));
+    }
+
+    @Test
+    void taskWithNoDueDateIsExcludedWhenEitherBoundIsPresentButIncludedOtherwise() throws Exception {
+        long mgrId = register("tmgr27", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr27", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        createTaskWithDueDate(mgrToken, projectId, "NoDueDate", null);
+
+        mvc.perform(getAs("/api/tasks?dueBefore=2026-01-10", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(getAs("/api/tasks?dueAfter=2026-01-10", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(getAs("/api/tasks", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1));
+    }
+
     @Test
     void unknownSortValueIsRejected() throws Exception {
         long mgrId = register("tmgr23", "secret123");
@@ -444,5 +523,113 @@ class TaskIntegrationTest extends IntegrationTestBase {
 
         mvc.perform(getAs("/api/tasks?sort=bogus", mgrToken))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void qMatchesTitleSubstringRegardlessOfCase() throws Exception {
+        long mgrId = register("tmgr28", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr28", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        createTaskTitled(mgrToken, projectId, "Fix login bug");
+        createTaskTitled(mgrToken, projectId, "Update docs");
+
+        mvc.perform(getAs("/api/tasks?q=FIX", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].title").value("Fix login bug"));
+    }
+
+    @Test
+    void nonMatchingQReturnsNoRows() throws Exception {
+        long mgrId = register("tmgr29", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr29", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        createTaskTitled(mgrToken, projectId, "Fix login bug");
+
+        mvc.perform(getAs("/api/tasks?q=nonexistent", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void missingAndBlankQLeaveTheListUnfiltered() throws Exception {
+        long mgrId = register("tmgr30", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr30", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        createTaskTitled(mgrToken, projectId, "Fix login bug");
+        createTaskTitled(mgrToken, projectId, "Update docs");
+
+        mvc.perform(getAs("/api/tasks", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(getAs("/api/tasks?q=", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(authed(get("/api/tasks").param("q", "   "), mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void qComposesWithExistingFilters() throws Exception {
+        long mgrId = register("tmgr31", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr31", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        long sprintId = parse(
+            mvc.perform(
+                postAs(
+                    "/api/sprints",
+                    mgrToken,
+                    "{\"projectId\":" + projectId + ",\"name\":\"S1\"}"))
+                .andReturn())
+            .get("id")
+            .asLong();
+        mvc.perform(
+            postAs(
+                "/api/tasks",
+                mgrToken,
+                "{\"projectId\":" + projectId + ",\"title\":\"Fix login bug\",\"priority\":\"LOW\",\"sprintId\":" + sprintId + "}"))
+            .andExpect(status().isCreated());
+        createTaskTitled(mgrToken, projectId, "Fix crash");
+        createTaskTitled(mgrToken, projectId, "Update docs");
+
+        mvc.perform(getAs("/api/tasks?q=fix&backlog=true", mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].title").value("Fix crash"));
+    }
+
+    @Test
+    void percentInQMatchesOnlyTitlesContainingALiteralPercent() throws Exception {
+        long mgrId = register("tmgr32", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr32", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        createTaskTitled(mgrToken, projectId, "Progress 50%");
+        createTaskTitled(mgrToken, projectId, "Progress complete");
+
+        mvc.perform(authed(get("/api/tasks").param("q", "%"), mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].title").value("Progress 50%"));
+    }
+
+    @Test
+    void underscoreInQMatchesOnlyTitlesContainingALiteralUnderscore() throws Exception {
+        long mgrId = register("tmgr33", "secret123");
+        setRoleDirectly(mgrId, Role.MANAGER);
+        String mgrToken = login("tmgr33", "secret123");
+        long projectId = createProjectAs(mgrToken, "P");
+        createTaskTitled(mgrToken, projectId, "Release_candidate");
+        createTaskTitled(mgrToken, projectId, "Release candidate");
+
+        mvc.perform(authed(get("/api/tasks").param("q", "_"), mgrToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].title").value("Release_candidate"));
     }
 }

@@ -15,7 +15,10 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
         " and (:#{#filter.status} is null or t.status = :#{#filter.status})" + " and (:#{#filter.priority} is null or t.priority = :#{#filter.priority})" +
         " and (:#{#filter.assignee} is null or t.assignee.id = :#{#filter.assignee})" +
         " and (:#{#filter.sprint} is null or t.sprint.id = :#{#filter.sprint})" +
-        " and (:#{#filter.backlog} is null or :#{#filter.backlog} = false or t.sprint is null)")
+        " and (:#{#filter.backlog} is null or :#{#filter.backlog} = false or t.sprint is null)" +
+        " and (:#{#filter.dueBefore} is null or t.dueDate < :#{#filter.dueBefore})" +
+        " and (:#{#filter.dueAfter} is null or t.dueDate > :#{#filter.dueAfter})" +
+        " and (:#{#filter.q} is null or locate(lower(:#{#filter.q}), lower(t.title)) > 0)")
     List<Task> findTasks(
         @Param("projectIds") List<Long> projectIds,
         @Param("filter") TaskFilter filter,
