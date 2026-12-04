@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn *)",
+      "PowerShell(mvn *)",
+      "Bash(jbang *)",
+      "PowerShell(jbang *)"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "_comment": [
+      "reversible, project-scoped      -> allow",
+      "externally visible, never ours  -> deny (a person does it)",
+      "externally visible, ask first   -> ask (a human approves)",
+      "anything not listed             -> default mode prompts (fail-safe)"
+    ],
+    "defaultMode": "default",
+    "allow": [
+      "Read",
+      "Bash(mvn *)",
+      "Bash(jbang *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status *)",
+      "Bash(git diff *)"
+    ],
+    "ask": [
+      "Bash(gh *)"
+    ],
+    "deny": [
+      "Bash(git push *)"
+    ]
+  }
+}
