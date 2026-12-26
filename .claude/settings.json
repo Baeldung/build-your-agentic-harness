@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "_comment": [
+      "bounded by the project folder  -> allow (read, edit, build, test, commit)",
+      "effect escapes the folder      -> not allowed here",
+      "leaves the machine, and not    -> deny (a person pushes)",
+      "  quietly unwindable",
+      "externally visible, ask first  -> ask (a human approves)",
+      "anything not listed            -> dontAsk mode denies (fail-closed)",
+      "Edit(path) covers Write and every other file-editing tool;",
+      "  a Write(path) rule is accepted and never matched"
+    ],
+    "defaultMode": "dontAsk",
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit(/**)",
+      "Bash(mvn *)",
+      "PowerShell(mvn *)",
+      "Bash(jbang *)",
+      "PowerShell(jbang *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git merge-base --is-ancestor *)",
+      "Bash(git stash list *)",
+      "Bash(git stash push --include-untracked -m *)",
+      "Bash(git reset --soft *)",
+      "Bash(git restore --source=stash@{0} -- harness/runs/*)",
+      "Agent(implementor)",
+      "Agent(evaluator)",
+      "Agent(learner)",
+      "Agent(orchestrator)"
+    ],
+    "ask": [
+      "Bash(gh *)"
+    ],
+    "deny": [
+      "Bash(git push *)"
+    ]
+  }
+}
