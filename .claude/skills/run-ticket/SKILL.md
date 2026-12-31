@@ -5,4 +5,4 @@ model: opus
 ---
 
 Read the Orchestrator contract in harness/roles/orchestrator.md and run its loop
-for the ticket at harness/tickets/$1.md.
+for the ticket at harness/tickets/$0.md.

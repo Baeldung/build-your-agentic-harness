@@ -7,7 +7,7 @@ path and read its handoff note. Dispatch the Evaluator with the diff, the ticket
 and that handoff note, and read its verdict.
 
 On a pass, close out. On a revise, dispatch a fresh Implementor with the
-Evaluator's reasons and re-judge the new change. Stop after three revise cycles
+Evaluator's reasons and re-judge the new change. Stop after three cycles
 without a pass: the run is then the human's problem.
 
 Keep a run log as you go: the ticket, what you dispatched, the verdicts you got
