@@ -84,10 +84,9 @@ counts untracked files, so a JSONL written anywhere inside the working tree make
 the tree dirty and preflight refuses the run on its own launcher's output. Create
 the destination directory once before the first run.
 
-**`--bare` is not used.** It skips auto-discovery of skills, memory, project
-settings and `CLAUDE.md` — and this harness *is* discovered configuration. Skip
-discovery and the entry-point command does not resolve and the permission policy
-never loads.
+**`--bare` is not used.** It skips auto-discovery of skills, subagents, memory
+and `CLAUDE.md` — and this harness *is* discovered configuration. Skip discovery
+and the entry-point command does not resolve and the role agents are not loaded.
 
 ### The wall clock is the one OS-specific piece
 
@@ -101,7 +100,7 @@ the process handle and kill the tree itself:
 $run = Start-Process claude -PassThru -NoNewWindow `
   -RedirectStandardOutput "$HOME\bah-runs\<ticket-id>.jsonl" `
   -RedirectStandardError  "$HOME\bah-runs\<ticket-id>.err" `
-  -ArgumentList '-p','/run-ticket <ticket-id>','--effort','high',
+  -ArgumentList '-p','"/run-ticket <ticket-id>"','--effort','high',
                 '--output-format','stream-json','--verbose'
 if (-not $run.WaitForExit(2700000)) { taskkill /T /F /PID $run.Id }
 ```
