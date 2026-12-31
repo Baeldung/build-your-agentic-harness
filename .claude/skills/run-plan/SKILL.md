@@ -12,8 +12,9 @@ Read harness/plan.md and require every ledger ID to appear exactly once. Select
 only rows whose status is exactly `to do`, in document order. Never select
 `human`, `done`, `failed`, or `in progress` rows.
 
-Run `jbang harness/gates/preflight.java module3-lesson3` before creating an
-artifact. Stop if it fails. Mint a plan run id `PLAN-<yyyymmdd-hhmmss>` and
+Run `jbang harness/gates/preflight.java <expected-branch>`, passing the branch on
+the `Branch:` line of `harness/plan.md`, before creating an artifact. Stop if it
+fails. Mint a plan run id `PLAN-<yyyymmdd-hhmmss>` and
 create `harness/runs/<plan-run-id>/` with `plan-log.md` and `heartbeat`. Record
 the selected sequence, the starting branch and commit, a consecutive-failure
 count of 0, and a closed breaker. Commit this initial plan record by itself so
