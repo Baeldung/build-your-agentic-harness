@@ -21,19 +21,26 @@
       "Bash(jbang *)",
       "PowerShell(jbang *)",
       "Bash(git add *)",
+      "PowerShell(git add *)",
       "Bash(git commit *)",
+      "PowerShell(git commit *)",
       "Bash(git status *)",
+      "PowerShell(git status *)",
       "Bash(git diff *)",
+      "PowerShell(git diff *)",
       "Bash(git log *)",
+      "PowerShell(git log *)",
       "Agent(implementor)",
       "Agent(evaluator)",
       "Agent(learner)"
     ],
     "ask": [
-      "Bash(gh *)"
+      "Bash(gh *)",
+      "PowerShell(gh *)"
     ],
     "deny": [
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "PowerShell(git push *)"
     ]
   }
 }
