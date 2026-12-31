@@ -27,7 +27,6 @@ Every run log ends in one line:
 
 This is "count your interruptions" made literal. Wall time, cycles, and
 escalations are counted straight from the log. Estimated tokens is a coarse,
-consistently-derived figure — taken from a headless run's cost data where we have
-it, and an order-of-magnitude proxy where we don't — and it says *estimated*
+consistently-derived proxy, not a count, and it says *estimated*
 because it is. The footer's value isn't any single number; it's the trend across
 runs.
