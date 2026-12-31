@@ -5,8 +5,8 @@ For the functional spec, see `SPEC.md`.
 
 ## Tech Stack
 
-- Java 25
-- Spring Boot 4.0.x with Maven
+- Java 27
+- Spring Boot 4.2.x with Maven
 - H2 (in-memory, for local dev)
 - Spring Security + JWT for authentication
 - Spring Data JPA for persistence
