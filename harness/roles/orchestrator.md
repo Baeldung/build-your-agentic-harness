@@ -45,7 +45,7 @@ handoff note, and read its verdict.
 
 On a pass, close out. On a revise, dispatch a fresh Implementor with the
 Evaluator's reasons and re-judge the new change, running both gates again on the
-new handoff and commit before the Evaluator sees it. Stop after three revise
+new handoff and commit before the Evaluator sees it. Stop after three
 cycles without a pass: close the ticket as failed so the calling coordinator can
 route it to the human.
 

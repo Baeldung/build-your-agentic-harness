@@ -21,25 +21,37 @@
       "Bash(jbang *)",
       "PowerShell(jbang *)",
       "Bash(git add *)",
+      "PowerShell(git add *)",
       "Bash(git commit *)",
+      "PowerShell(git commit *)",
       "Bash(git status *)",
+      "PowerShell(git status *)",
       "Bash(git diff *)",
+      "PowerShell(git diff *)",
       "Bash(git log *)",
+      "PowerShell(git log *)",
       "Bash(git merge-base --is-ancestor *)",
+      "PowerShell(git merge-base --is-ancestor *)",
       "Bash(git stash list *)",
+      "PowerShell(git stash list *)",
       "Bash(git stash push --include-untracked -m *)",
+      "PowerShell(git stash push --include-untracked -m *)",
       "Bash(git reset --soft *)",
+      "PowerShell(git reset --soft *)",
       "Bash(git restore --source=stash@{0} -- harness/runs/*)",
+      "PowerShell(git restore --source=stash@{0} -- harness/runs/*)",
       "Agent(implementor)",
       "Agent(evaluator)",
       "Agent(learner)",
       "Agent(orchestrator)"
     ],
     "ask": [
-      "Bash(gh *)"
+      "Bash(gh *)",
+      "PowerShell(gh *)"
     ],
     "deny": [
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "PowerShell(git push *)"
     ]
   }
 }
