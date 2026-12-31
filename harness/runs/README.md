@@ -61,6 +61,7 @@ The entry point does not change. The same `/run-ticket <ticket-id>` a person
 types goes into the prompt string of a non-interactive run:
 
 ```bash
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 \
 timeout 2700 claude -p "/run-ticket <ticket-id>" \
   --effort high \
   --output-format stream-json --verbose \
@@ -70,6 +71,11 @@ timeout 2700 claude -p "/run-ticket <ticket-id>" \
 Capture stderr, not just stdout. The one line that says a committed permission
 list was discarded goes there and nowhere else; on a genuinely detached run an
 uncaptured stderr goes nowhere at all.
+
+`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` is there for the background agents.
+`claude -p` stops them 10 minutes after Claude's latest turn unless told
+otherwise, and `0` removes that limit. The wall clock below still ends a run
+that hangs.
 
 Nothing executable is committed here. This block is the launcher, and it is the
 first thing in this harness that is rewritten per machine rather than copied.
@@ -97,6 +103,7 @@ a run-limiter and fails outright on redirected stdin, so the wrapper has to hold
 the process handle and kill the tree itself:
 
 ```powershell
+$env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = '0'
 $run = Start-Process claude -PassThru -NoNewWindow `
   -RedirectStandardOutput "$HOME\bah-runs\<ticket-id>.jsonl" `
   -RedirectStandardError  "$HOME\bah-runs\<ticket-id>.err" `
