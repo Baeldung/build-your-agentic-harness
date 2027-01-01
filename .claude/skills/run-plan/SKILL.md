@@ -89,7 +89,7 @@ For a containable failure:
 3. Require a new `stash@{0}` with that exact name, HEAD equal to the recorded
    exact dispatch checkpoint, and a clean tree. Do not pop or drop this stash.
 4. Restore only the returned ticket run folder with exactly
-   `git restore --source=stash@{0} -- harness/runs/<exact-folder>`, where
+   `git restore --source=refs/stash -- harness/runs/<exact-folder>`, where
    `<exact-folder>` is the validated literal child name. Do not restore product
    files or the ticket's failed ledger edit.
 5. Change that ticket's ledger row to `human`. Record the stash reference and
